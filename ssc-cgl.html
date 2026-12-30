@@ -1,110 +1,894 @@
-<main>
-  <!-- Test Section -->
-  <div id="quizSection">
-    <div class="top-bar">
-      <div class="q-count" id="qCounter">प्रश्न 1 / 5</div>
-      <div class="timer" id="timerDisplay">⏱ 05:00</div>
-    </div>
-
-    <div class="card">
-      <div class="question-text" id="questionText">सवाल लोड हो रहा है...</div>
-      <div class="options" id="optionsContainer"></div>
-
-      <div class="nav-btns">
-        <button class="action-btn" id="prevBtn" onclick="prevQuestion()">← पिछला</button>
-        <button class="action-btn" id="nextBtn" onclick="nextQuestion()">अगला →</button>
-      </div>
-
-      <button class="action-btn submit-btn" onclick="submitTest()">टेस्ट जमा करें (Submit Test)</button>
-    </div>
-  </div>
-
-  <!-- Result Section -->
-  <div id="resultSection" class="hidden">
-    <div class="card result-box">
-      <h2>📊 आपका परिणाम (Result)</h2>
-      <div class="score-big" id="scoreDisplay">0 / 5</div>
-      <div class="stats-row">
-        <div class="stat-pill pill-green" id="correctCount">सही: 0</div>
-        <div class="stat-pill pill-red" id="wrongCount">गलत: 0</div>
-        <div class="stat-pill pill-blue" id="percentDisplay">0%</div>
-      </div>
-      <button class="action-btn" onclick="restartTest()">🔄 फिर से टेस्ट दें</button>
-
-      <h3 style="margin-top:24px; text-align:left;">💡 उत्तर व्याख्या (Answer Explanation)</h3>
-      <div id="explanationsContainer"></div>
-    </div>
-  </div>
-</main>
-
-<script>
-const questions = [
-  {
-    q: "यदि 12 आदमी एक काम 10 दिन में पूरा करते हैं, तो 15 आदमी उसी काम को कितने दिन में पूरा करेंगे?",
-    options: ["6 दिन", "8 दिन", "9 दिन", "12 दिन"],
-    answer: 1,
-    explanation: "12 × 10 = 15 × x ⇒ x = 120 / 15 = 8 दिन।"
-  },
-  {
-    q: "निम्नलिखित श्रृंखला को पूरा करें: 2, 6, 12, 20, 30, ?",
-    options: ["36", "40", "42", "44"],
-    answer: 2,
-    explanation: "अंतर +4, +6, +8, +10 है। अगला अंतर +12 होगा: 30 + 12 = 42।"
-  },
-  {
-    q: "भारतीय संविधान के किस अनुच्छेद को 'संविधान की आत्मा' या 'हृदय और आत्मा' कहा जाता है?",
-    options: ["अनुच्छेद 14", "अनुच्छेद 21", "अनुच्छेद 32", "अनुच्छेद 44"],
-    answer: 2,
-    explanation: "डॉ. भीमराव अंबेडकर ने अनुच्छेद 32 (संवैधानिक उपचारों का अधिकार) को संविधान की आत्मा कहा था।"
-  },
-  {
-    q: "Choose the correct synonym of the word 'DILIGENT':",
-    options: ["Lazy", "Hardworking", "Careless", "Slow"],
-    answer: 1,
-    explanation: "'Diligent' का अर्थ होता है 'मेहनती' यानी Hardworking।"
-  },
-  {
-    q: "480 का 25% और 200 का 15% का योग कितना होगा?",
-    options: ["130", "140", "150", "160"],
-    answer: 2,
-    explanation: "480 का 25% = 120; 200 का 15% = 30; कुल योग = 120 + 30 = 150।"
-  }
-];
-
-let currentQ = 0;
-let userAnswers = new Array(questions.length).fill(null);
-let timeLeft = 300; // 5 minutes in seconds
-let timerInterval = null;
-let testSubmitted = false;
-
-function startTimer() {
-  clearInterval(timerInterval);
-  timerInterval = setInterval(() => {
-    if (testSubmitted) return;
-    timeLeft--;
-    let m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
-    let s = String(timeLeft % 60).padStart(2, '0');
-    let display = document.getElementById('timerDisplay');
-    display.textContent = ⏱ ${m}:${s};
-    if (timeLeft <= 60) display.classList.add('warning');
-    if (timeLeft <= 0) {
-      clearInterval(timerInterval);
-      submitTest();
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EXAM CHAMPION INDIA — SSC CGL प्रैक्टिस टेस्ट: 5 प्रश्न, 5 मिनट का टाइमर, ऑटो रिजल्ट और उत्तर व्याख्या।">
+  <title>SSC CGL प्रैक्टिस टेस्ट | EXAM CHAMPION INDIA</title>
+  <style>
+    :root {
+      --navy: #12233f;
+      --ink: #172033;
+      --muted: #5c6a82;
+      --blue: #1d4ed8;
+      --blue-dark: #1e40af;
+      --line: #dbe4f0;
+      --green: #15803d;
+      --green-bg: #eaf8ef;
+      --red: #c81e1e;
+      --red-bg: #fdecec;
+      --amber: #b45309;
+      --amber-bg: #fff5df;
     }
-  }, 1000);
-}
 
-function showQuestion() {
-  const qObj = questions[currentQ];
-  document.getElementById('qCounter').textContent = प्रश्न ${currentQ + 1} / ${questions.length};
-  document.getElementById('questionText').textContent = ${currentQ + 1}. ${qObj.q};
+    * { box-sizing: border-box; }
 
-  const container = document.getElementById('optionsContainer');
-  container.innerHTML = '';
-  qObj.options.forEach((opt, idx) => {
-    const btn = document.createElement('button');
-    btn.className = 'option-btn' + (userAnswers[currentQ] === idx ? ' selected' : '');
-    btn.textContent = ${String.fromCharCode(65 + idx)}. ${opt};
-    btn.onclick = () => selectOption(idx);
-    container.appendChild(btn);
-  });
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.10), transparent 36%), linear-gradient(180deg, #f5f8ff 0%, #eef3fa 100%);
+      font-family: "Segoe UI", "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    :focus-visible { outline: 3px solid rgba(37, 99, 235, 0.45); outline-offset: 2px; }
+    .hidden { display: none !important; }
+
+    /* ऊपर का हेडर */
+    .site-header {
+      color: #ffffff;
+      background: linear-gradient(120deg, #0f2551, #1747a6);
+      box-shadow: 0 3px 16px rgba(15, 37, 81, 0.18);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffb347, #ff8a1f);
+      color: #172554;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+
+    .brand-name {
+      color: #ffffff;
+      font-size: clamp(0.76rem, 2.9vw, 1.02rem);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-tagline { margin-top: 3px; color: #c7d9ff; font-size: 0.68rem; }
+
+    .home-link {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      color: #eaf2ff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .home-link:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* मुख्य भाग */
+    main {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 30px;
+    }
+
+    .panel {
+      padding: clamp(20px, 4vw, 36px);
+      background: #ffffff;
+      border: 1px solid rgba(219, 228, 240, 0.9);
+      border-radius: 22px;
+      box-shadow: 0 18px 45px rgba(23, 42, 79, 0.08);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .intro { position: relative; overflow: hidden; }
+
+    .intro::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #ff9933 0%, #3b82f6 50%, #138808 100%);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      color: var(--navy);
+      font-size: clamp(1.65rem, 5vw, 2.35rem);
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+    }
+
+    .lead { margin: 0; max-width: 700px; color: var(--muted); font-size: clamp(0.96rem, 2.5vw, 1.04rem); }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 22px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-grid li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 13px;
+      background: #f7f9fd;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #263650;
+      font-size: 0.92rem;
+    }
+
+    .feature-icon { flex: 0 0 auto; color: var(--blue); font-weight: 800; }
+
+    .subjects { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+
+    .subject-chip {
+      padding: 5px 11px;
+      color: #1e40af;
+      background: #eef4ff;
+      border: 1px solid #d6e3ff;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* सारे बटन */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 11px 22px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+      text-decoration: none;
+      touch-action: manipulation;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.42; box-shadow: none; }
+
+    .btn-primary {
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 11px 22px rgba(37, 99, 235, 0.32); }
+
+    .btn-secondary { color: #1e3a8a; background: #ffffff; border-color: #c7d5ed; }
+    .btn-secondary:hover:not(:disabled) { background: #f5f8ff; border-color: #9db8e8; }
+
+    .btn-submit {
+      color: #ffffff;
+      background: linear-gradient(135deg, #15803d, #166534);
+      box-shadow: 0 8px 18px rgba(22, 101, 52, 0.20);
+    }
+
+    .btn-submit:hover:not(:disabled) { box-shadow: 0 11px 22px rgba(22, 101, 52, 0.28); }
+    .btn-block { width: 100%; }
+
+    /* टेस्ट और टाइमर */
+    .quiz-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .quiz-top .eyebrow { margin-bottom: 3px; }
+
+    .quiz-heading { margin: 0; color: var(--navy); font-size: clamp(1.2rem, 3vw, 1.5rem); line-height: 1.35; }
+
+    .timer {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 108px;
+      padding: 8px 12px;
+      color: #153e9e;
+      background: #eef4ff;
+      border: 1px solid #cfe0ff;
+      border-radius: 13px;
+      font-size: clamp(1.04rem, 3.4vw, 1.28rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .timer.warning {
+      color: #b42318;
+      background: #fff0ee;
+      border-color: #ffc9c1;
+      animation: timer-pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes timer-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.68; }
+    }
+
+    .progress-track { height: 8px; margin-bottom: 16px; overflow: hidden; background: #e9eff8; border-radius: 999px; }
+    .progress-fill { width: 20%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #3b82f6, #1d4ed8); transition: width 0.25s ease; }
+
+    .palette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .palette-label { margin: 0 2px 0 0; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+
+    .palette-btn {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      color: #263650;
+      background: #ffffff;
+      border: 1px solid #cdd9ec;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .palette-btn:hover { background: #f4f8ff; border-color: #7ea3e8; }
+    .palette-btn.answered { color: #166534; background: #e8f7ee; border-color: #86d3a4; }
+    .palette-btn.current { color: #ffffff; background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+    .palette-btn.answered.current { color: #ffffff; background: #166534; border-color: #166534; box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.16); }
+
+    .palette-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 18px; color: var(--muted); font-size: 0.76rem; }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border: 1px solid #cdd9ec; border-radius: 3px; background: #ffffff; vertical-align: -1px; }
+    .legend-dot.done { background: #a7e3bd; border-color: #86d3a4; }
+    .legend-dot.now { background: var(--blue); border-color: var(--blue); }
+
+    .question-card { padding: clamp(16px, 3vw, 24px); background: #fbfcff; border: 1px solid var(--line); border-radius: 16px; }
+
+    .subject-badge {
+      display: inline-block;
+      margin: 0 0 10px;
+      padding: 4px 11px;
+      color: #9a4b05;
+      background: #fff3e2;
+      border: 1px solid #ffd9a8;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .question-text { margin: 0 0 18px; color: var(--navy); font-size: clamp(1.02rem, 2.6vw, 1.16rem); font-weight: 700; line-height: 1.75; overflow-wrap: anywhere; }
+
+    .options { display: grid; gap: 10px; }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      color: #1c2a44;
+      background: #ffffff;
+      border: 1.5px solid #d5dfef;
+      border-radius: 13px;
+      font-size: clamp(0.94rem, 2.4vw, 1rem);
+      line-height: 1.5;
+      text-align: left;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    .option-btn:hover { background: #f5f9ff; border-color: #7fa5ea; }
+    .option-btn:active { transform: scale(0.995); }
+
+    .option-letter {
+      flex: 0 0 32px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      color: #3c5278;
+      background: #eef3fb;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 800;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .option-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+    .option-btn.selected {
+      color: #102a63;
+      background: #edf4ff;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      font-weight: 600;
+    }
+
+    .option-btn.selected .option-letter { color: #ffffff; background: var(--blue); }
+
+    .nav-btns { display: flex; gap: 10px; margin-top: 18px; }
+    .nav-btns .btn { flex: 1; padding-left: 10px; padding-right: 10px; }
+    .submit-row { margin-top: 10px; }
+
+    /* रिजल्ट */
+    .result-top { text-align: center; }
+    .result-top .eyebrow { margin-bottom: 6px; }
+
+    .result-title { margin: 0 0 6px; color: var(--navy); font-size: clamp(1.55rem, 4.5vw, 2.05rem); line-height: 1.3; }
+    .result-message { max-width: 560px; margin: 0 auto 16px; color: var(--muted); font-size: 0.96rem; }
+
+    .score-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 172px;
+      margin-bottom: 18px;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #eff5ff, #e7f0ff);
+      border: 1px solid #cfe0ff;
+      border-radius: 18px;
+    }
+
+    .score-label { color: #50658b; font-size: 0.73rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+    .score-value { color: #123a99; font-size: clamp(2rem, 7vw, 2.65rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.25; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+
+    .stat-card { min-width: 0; padding: 12px 8px; text-align: center; background: #f8faff; border: 1px solid var(--line); border-radius: 14px; }
+    .stat-label { display: block; margin-bottom: 1px; color: var(--muted); font-size: 0.78rem; font-weight: 600; }
+    .stat-value { display: block; font-size: clamp(1.3rem, 4vw, 1.65rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.35; }
+    .stat-card.correct { background: var(--green-bg); border-color: #b8e5c8; }
+    .stat-card.correct .stat-value { color: var(--green); }
+    .stat-card.wrong { background: var(--red-bg); border-color: #f5c2c2; }
+    .stat-card.wrong .stat-value { color: var(--red); }
+    .stat-card.skipped { background: var(--amber-bg); border-color: #f5d79d; }
+    .stat-card.skipped .stat-value { color: var(--amber); }
+    .stat-card.percent { background: #eef4ff; border-color: #cfe0ff; }
+    .stat-card.percent .stat-value { color: #153e9e; }
+
+    .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px; }
+
+    .review-title { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding-top: 22px; color: var(--navy); border-top: 1px solid var(--line); font-size: clamp(1.16rem, 3vw, 1.38rem); line-height: 1.4; }
+
+    .review-list { display: grid; gap: 14px; }
+
+    .review-item { padding: 15px; background: #ffffff; border: 1px solid var(--line); border-left: 4px solid #cbd5e1; border-radius: 14px; }
+    .review-item.correct { border-left-color: #16a34a; }
+    .review-item.wrong { border-left-color: #dc2626; }
+    .review-item.skipped { border-left-color: #d97706; }
+
+    .review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+    .review-number { color: var(--muted); font-size: 0.79rem; font-weight: 700; }
+    .review-status { flex: 0 0 auto; padding: 2px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
+    .review-item.correct .review-status { color: var(--green); background: var(--green-bg); }
+    .review-item.wrong .review-status { color: var(--red); background: var(--red-bg); }
+    .review-item.skipped .review-status { color: var(--amber); background: var(--amber-bg); }
+
+    .review-question { margin: 0 0 11px; color: var(--navy); font-size: clamp(0.98rem, 2.4vw, 1.05rem); font-weight: 700; line-height: 1.7; overflow-wrap: anywhere; }
+    .answer-line { margin: 5px 0; font-size: 0.92rem; line-height: 1.65; overflow-wrap: anywhere; }
+    .answer-line strong { font-weight: 700; }
+    .your-answer { color: #475569; }
+    .right-answer { color: #166534; }
+    .explanation { margin: 11px 0 0; padding: 11px 13px; color: #31425e; background: #f5f8ff; border: 1px solid #e0e9f8; border-radius: 10px; font-size: 0.91rem; line-height: 1.75; overflow-wrap: anywhere; }
+    .explanation strong { color: var(--navy); }
+
+    .site-footer { padding: 0 16px 24px; color: #64748b; font-size: 0.79rem; text-align: center; }
+    .site-footer p { margin: 4px 0; }
+
+    @media (min-width: 640px) {
+      .header-inner { padding: 16px 24px; }
+      main { padding: 32px 24px 38px; }
+      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    }
+
+    @media (max-width: 560px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .intro .btn-primary { width: 100%; }
+    }
+
+    @media (max-width: 380px) {
+      .logo { width: 38px; height: 38px; flex-basis: 38px; border-radius: 10px; font-size: 0.8rem; }
+      .brand-tagline { font-size: 0.62rem; }
+      .home-link { padding: 5px 9px; font-size: 0.74rem; }
+      .panel { border-radius: 18px; }
+      .option-btn { gap: 10px; padding: 11px 12px; }
+      .option-letter { flex-basis: 29px; width: 29px; height: 29px; }
+    }
+
+    @media (max-width: 520px) {
+      .result-actions .btn { flex: 1 1 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="EXAM CHAMPION INDIA होमपेज">
+        <span class="logo" aria-hidden="true">EC</span>
+        <span class="brand-copy">
+          <span class="brand-name">EXAM CHAMPION INDIA</span>
+          <span class="brand-tagline">Your Success, Our Mission</span>
+        </span>
+      </a>
+      <a class="home-link" href="index.html">← होम</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- शुरुआती स्क्रीन -->
+    <section id="introSection" class="panel intro" aria-labelledby="introTitle">
+      <p class="eyebrow">SSC CGL • प्रैक्टिस टेस्ट</p>
+      <h1 id="introTitle">SSC CGL मुफ्त प्रैक्टिस टेस्ट</h1>
+      <p class="lead">अपनी तैयारी को परखिए। समय के अंदर 5 SSC CGL स्तर के प्रश्न हल कीजिए और हर उत्तर की आसान व्याख्या पढ़िए।</p>
+
+      <ul class="feature-grid">
+        <li><span class="feature-icon" aria-hidden="true">⏱</span><span>5 मिनट का उल्टा टाइमर</span></li>
+        <li><span class="feature-icon" aria-hidden="true">📝</span><span>5 बहुविकल्पीय प्रश्न</span></li>
+        <li><span class="feature-icon" aria-hidden="true">📊</span><span>ऑटो रिजल्ट और प्रतिशत</span></li>
+        <li><span class="feature-icon" aria-hidden="true">💡</span><span>हर प्रश्न की व्याख्या</span></li>
+      </ul>
+
+      <div class="subjects" aria-label="शामिल विषय">
+        <span class="subject-chip">गणित</span>
+        <span class="subject-chip">रीजनिंग</span>
+        <span class="subject-chip">सामान्य ज्ञान</span>
+        <span class="subject-chip">English</span>
+      </div>
+
+      <button type="button" id="startBtn" class="btn btn-primary">टेस्ट शुरू करें →</button>
+    </section>
+
+    <!-- टेस्ट स्क्रीन -->
+    <section id="quizSection" class="panel hidden" aria-labelledby="quizTitle">
+      <div class="quiz-top">
+        <div>
+          <p class="eyebrow">SSC CGL प्रैक्टिस</p>
+          <h2 id="quizTitle" class="quiz-heading">प्रश्न <span id="qPosition">1</span> / 5</h2>
+        </div>
+        <div id="timerDisplay" class="timer" role="timer" aria-label="बचा हुआ समय">⏱ 05:00</div>
+      </div>
+
+      <div class="progress-track" role="progressbar" id="progressTrack" aria-label="प्रश्न की प्रगति" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="palette" id="palette" aria-label="प्रश्न चुनने के बटन"></div>
+      <div class="palette-legend" aria-hidden="true">
+        <span><span class="legend-dot now"></span>वर्तमान प्रश्न</span>
+        <span><span class="legend-dot done"></span>उत्तर चुना गया</span>
+        <span><span class="legend-dot"></span>बाकी प्रश्न</span>
+      </div>
+
+      <article class="question-card" aria-labelledby="questionText">
+        <p id="questionSubject" class="subject-badge">गणित</p>
+        <h3 id="questionText" class="question-text">सवाल लोड हो रहा है...</h3>
+        <div id="optionsContainer" class="options" role="group" aria-labelledby="questionText"></div>
+
+        <div class="nav-btns">
+          <button type="button" id="prevBtn" class="btn btn-secondary">← पिछला</button>
+          <button type="button" id="nextBtn" class="btn btn-secondary">अगला →</button>
+        </div>
+      </article>
+
+      <div class="submit-row">
+        <button type="button" id="submitBtn" class="btn btn-submit btn-block">टेस्ट जमा करें (Submit Test)</button>
+      </div>
+    </section>
+
+    <!-- रिजल्ट स्क्रीन -->
+    <section id="resultSection" class="panel hidden" aria-labelledby="resultTitle">
+      <div class="result-top">
+        <p class="eyebrow">परिणाम</p>
+        <h2 id="resultTitle" class="result-title">📊 आपका रिजल्ट</h2>
+        <p id="resultMessage" class="result-message"></p>
+        <div class="score-box">
+          <span class="score-label">आपका स्कोर</span>
+          <span id="scoreDisplay" class="score-value">0 / 5</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card correct">
+          <span class="stat-label">सही उत्तर</span>
+          <span id="correctCount" class="stat-value">0</span>
+        </div>
+        <div class="stat-card wrong">
+          <span class="stat-label">गलत उत्तर</span>
+          <span id="wrongCount" class="stat-value">0</span>
+        </div>
+        <div class="stat-card skipped">
+          <span class="stat-label">छोड़े गए</span>
+          <span id="unattemptedCount" class="stat-value">0</span>
+        </div>
+        <div class="stat-card percent">
+          <span class="stat-label">प्रतिशत</span>
+          <span id="percentDisplay" class="stat-value">0%</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" id="restartBtn" class="btn btn-primary">🔄 फिर से टेस्ट दें</button>
+        <a href="index.html" class="btn btn-secondary">होमपेज पर जाएँ</a>
+      </div>
+
+      <h3 class="review-title">💡 उत्तर और व्याख्या (Answer Explanation)</h3>
+      <div id="explanationsContainer" class="review-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 EXAM CHAMPION INDIA · Your Success, Our Mission</p>
+    <p>सीखें · अभ्यास करें · आगे बढ़ें</p>
+  </footer>
+
+  <script>
+    "use strict";
+
+    // 5 प्रश्न: प्रश्न, विषय, चार विकल्प, सही उत्तर का क्रम (0 = A, 1 = B, 2 = C, 3 = D) और व्याख्या
+    const questions = [
+      {
+        subject: "गणित",
+        q: "यदि 12 आदमी एक काम 10 दिन में पूरा करते हैं, तो 15 आदमी उसी काम को कितने दिन में पूरा करेंगे?",
+        options: ["6 दिन", "8 दिन", "9 दिन", "12 दिन"],
+        answer: 1,
+        explanation: "कुल काम = 12 × 10 = 120 आदमी-दिन। अब 15 आदमी को समय = 120 ÷ 15 = 8 दिन लगेंगे।"
+      },
+      {
+        subject: "रीजनिंग",
+        q: "निम्नलिखित श्रृंखला को पूरा करें: 2, 6, 12, 20, 30, ?",
+        options: ["36", "40", "42", "44"],
+        answer: 2,
+        explanation: "लगातार अंतर +4, +6, +8, +10 हैं। अगला अंतर +12 होगा, इसलिए 30 + 12 = 42।"
+      },
+      {
+        subject: "सामान्य ज्ञान",
+        q: "भारतीय संविधान के किस अनुच्छेद को 'संविधान की आत्मा' या 'हृदय और आत्मा' कहा जाता है?",
+        options: ["अनुच्छेद 14", "अनुच्छेद 21", "अनुच्छेद 32", "अनुच्छेद 44"],
+        answer: 2,
+        explanation: "डॉ. भीमराव अंबेडकर ने अनुच्छेद 32 (संवैधानिक उपचारों का अधिकार) को संविधान की आत्मा कहा था।"
+      },
+      {
+        subject: "English",
+        q: "Choose the correct synonym of the word 'DILIGENT':",
+        options: ["Lazy", "Hardworking", "Careless", "Slow"],
+        answer: 1,
+        explanation: "'Diligent' का अर्थ होता है 'मेहनती', यानी Hardworking।"
+      },
+      {
+        subject: "गणित",
+        q: "480 का 25% और 200 का 15% का योग कितना होगा?",
+        options: ["130", "140", "150", "160"],
+        answer: 2,
+        explanation: "480 का 25% = 480 × 25 ÷ 100 = 120 और 200 का 15% = 200 × 15 ÷ 100 = 30। कुल योग = 120 + 30 = 150।"
+      }
+    ];
+
+    const TOTAL_TIME = 5 * 60; // सेकंड में 5 मिनट
+    const TOTAL_QUESTIONS = questions.length;
+
+    const state = {
+      current: 0,
+      answers: new Array(TOTAL_QUESTIONS).fill(null),
+      timeLeft: TOTAL_TIME,
+      timerId: null,
+      deadline: 0,
+      started: false,
+      submitted: false
+    };
+
+    const dom = {
+      intro: document.getElementById("introSection"),
+      quiz: document.getElementById("quizSection"),
+      result: document.getElementById("resultSection"),
+      startBtn: document.getElementById("startBtn"),
+      restartBtn: document.getElementById("restartBtn"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      submitBtn: document.getElementById("submitBtn"),
+      qPosition: document.getElementById("qPosition"),
+      timer: document.getElementById("timerDisplay"),
+      progressTrack: document.getElementById("progressTrack"),
+      progressFill: document.getElementById("progressFill"),
+      palette: document.getElementById("palette"),
+      questionSubject: document.getElementById("questionSubject"),
+      questionText: document.getElementById("questionText"),
+      optionsContainer: document.getElementById("optionsContainer"),
+      scoreDisplay: document.getElementById("scoreDisplay"),
+      correctCount: document.getElementById("correctCount"),
+      wrongCount: document.getElementById("wrongCount"),
+      unattemptedCount: document.getElementById("unattemptedCount"),
+      percentDisplay: document.getElementById("percentDisplay"),
+      resultMessage: document.getElementById("resultMessage"),
+      explanationsContainer: document.getElementById("explanationsContainer")
+    };
+
+    // ---------- टाइमर ----------
+    function updateTimerDisplay() {
+      const seconds = Math.max(0, state.timeLeft);
+      const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const remainingSeconds = String(seconds % 60).padStart(2, "0");
+      dom.timer.textContent = "⏱ " + minutes + ":" + remainingSeconds;
+      dom.timer.classList.toggle("warning", state.started && !state.submitted && seconds <= 60);
+    }
+
+    function tick() {
+      if (!state.started || state.submitted) return;
+      state.timeLeft = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+      updateTimerDisplay();
+      if (state.timeLeft <= 0) submitTest(true);
+    }
+
+    // ---------- प्रश्न दिखाना ----------
+    function renderPalette() {
+      dom.palette.replaceChildren();
+      const label = document.createElement("span");
+      label.className = "palette-label";
+      label.textContent = "प्रश्न:";
+      dom.palette.appendChild(label);
+
+      questions.forEach(function (_, index) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "palette-btn";
+        btn.textContent = String(index + 1);
+
+        const isAnswered = state.answers[index] !== null;
+        const isCurrent = index === state.current;
+        if (isAnswered) btn.classList.add("answered");
+        if (isCurrent) {
+          btn.classList.add("current");
+          btn.setAttribute("aria-current", "true");
+        }
+
+        btn.setAttribute("aria-label", "प्रश्न " + (index + 1) + (isAnswered ? ", उत्तर चुना गया है" : ", उत्तर नहीं चुना गया है"));
+        btn.addEventListener("click", function () { goToQuestion(index); });
+        dom.palette.appendChild(btn);
+      });
+    }
+
+    function goToQuestion(index) {
+      if (!state.started || state.submitted) return;
+      if (index < 0 || index >= TOTAL_QUESTIONS) return;
+      state.current = index;
+      renderQuestion();
+    }
+
+    function selectOption(index) {
+      if (!state.started || state.submitted) return;
+      state.answers[state.current] = index;
+      renderQuestion();
+      const chosen = dom.optionsContainer.querySelector('[data-index="' + index + '"]');
+      if (chosen) chosen.focus({ preventScroll: true });
+    }
+
+    function renderQuestion() {
+      const question = questions[state.current];
+      dom.qPosition.textContent = String(state.current + 1);
+      dom.questionSubject.textContent = question.subject;
+      dom.questionText.textContent = question.q;
+
+      dom.optionsContainer.replaceChildren();
+      question.options.forEach(function (optionText, index) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.dataset.index = String(index);
+        const isSelected = state.answers[state.current] === index;
+        if (isSelected) btn.classList.add("selected");
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+        const letter = document.createElement("span");
+        letter.className = "option-letter";
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = String.fromCharCode(65 + index);
+
+        const text = document.createElement("span");
+        text.className = "option-text";
+        text.textContent = optionText;
+
+        btn.appendChild(letter);
+        btn.appendChild(text);
+        btn.addEventListener("click", function () { selectOption(index); });
+        dom.optionsContainer.appendChild(btn);
+      });
+
+      dom.prevBtn.disabled = state.current === 0;
+      dom.nextBtn.disabled = state.current === TOTAL_QUESTIONS - 1;
+      const progress = Math.round(((state.current + 1) / TOTAL_QUESTIONS) * 100);
+      dom.progressFill.style.width = progress + "%";
+      dom.progressTrack.setAttribute("aria-valuenow", String(state.current + 1));
+      dom.progressTrack.setAttribute("aria-valuetext", "प्रश्न " + (state.current + 1) + " / " + TOTAL_QUESTIONS);
+      renderPalette();
+    }
+
+    // ---------- टेस्ट शुरू और जमा करना ----------
+    function startTest() {
+      clearInterval(state.timerId);
+      state.current = 0;
+      state.answers = new Array(TOTAL_QUESTIONS).fill(null);
+      state.timeLeft = TOTAL_TIME;
+      state.started = true;
+      state.submitted = false;
+      state.deadline = Date.now() + TOTAL_TIME * 1000;
+
+      dom.intro.classList.add("hidden");
+      dom.result.classList.add("hidden");
+      dom.quiz.classList.remove("hidden");
+      dom.timer.classList.remove("warning");
+
+      renderQuestion();
+      updateTimerDisplay();
+      state.timerId = setInterval(tick, 250);
+      window.scrollTo(0, 0);
+    }
+
+    function submitTest(autoSubmitted) {
+      if (!state.started || state.submitted) return;
+
+      const unanswered = state.answers.filter(function (answer) { return answer === null; }).length;
+      const isAuto = autoSubmitted === true;
+
+      if (!isAuto && unanswered > 0) {
+        const message = unanswered + " प्रश्न का उत्तर नहीं चुना गया है। क्या आप फिर भी टेस्ट जमा करना चाहते हैं?";
+        if (!window.confirm(message)) return;
+      }
+
+      if (!isAuto) {
+        state.timeLeft = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+      }
+
+      state.submitted = true;
+      state.started = false;
+      clearInterval(state.timerId);
+      state.timerId = null;
+      updateTimerDisplay();
+
+      dom.quiz.classList.add("hidden");
+      dom.result.classList.remove("hidden");
+      renderResult(isAuto);
+      window.scrollTo(0, 0);
+    }
+
+    // ---------- रिजल्ट और व्याख्या ----------
+    function addTextElement(parent, tagName, className, text) {
+      const node = document.createElement(tagName);
+      if (className) node.className = className;
+      node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+
+    function resultMessageFor(percent) {
+      if (percent === 100) return "शानदार! आपके सभी उत्तर सही हैं। इसी लय को बनाए रखिए।";
+      if (percent >= 80) return "बहुत बढ़िया! आपकी तैयारी मजबूत है। गलत प्रश्नों की व्याख्या जरूर पढ़िए।";
+      if (percent >= 60) return "अच्छा प्रयास! थोड़े और अभ्यास से आपका स्कोर और बेहतर होगा।";
+      if (percent >= 40) return "ठीक प्रयास! नीचे दी गई व्याख्या पढ़कर कमजोर विषयों को दोबारा अभ्यास कीजिए।";
+      return "हिम्मत मत हारिए! हर व्याख्या को ध्यान से पढ़िए और फिर से टेस्ट दीजिए।";
+    }
+
+    function renderResult(autoSubmitted) {
+      let correct = 0;
+      let wrong = 0;
+      let unattempted = 0;
+
+      questions.forEach(function (question, index) {
+        const chosen = state.answers[index];
+        if (chosen === null) unattempted += 1;
+        else if (chosen === question.answer) correct += 1;
+        else wrong += 1;
+      });
+
+      const percent = Math.round((correct / TOTAL_QUESTIONS) * 100);
+      dom.scoreDisplay.textContent = correct + " / " + TOTAL_QUESTIONS;
+      dom.correctCount.textContent = String(correct);
+      dom.wrongCount.textContent = String(wrong);
+      dom.unattemptedCount.textContent = String(unattempted);
+      dom.percentDisplay.textContent = percent + "%";
+      dom.resultMessage.textContent = autoSubmitted
+        ? "⏰ समय समाप्त हो गया! आपका टेस्ट अपने-आप जमा कर दिया गया है। " + resultMessageFor(percent)
+        : resultMessageFor(percent);
+
+      dom.explanationsContainer.replaceChildren();
+      questions.forEach(function (question, index) {
+        const chosen = state.answers[index];
+        const isCorrect = chosen === question.answer;
+        const statusClass = chosen === null ? "skipped" : (isCorrect ? "correct" : "wrong");
+        const statusText = chosen === null ? "छोड़ा गया" : (isCorrect ? "सही" : "गलत");
+
+        const item = document.createElement("article");
+        item.className = "review-item " + statusClass;
+
+        const head = document.createElement("div");
+        head.className = "review-head";
+        addTextElement(head, "span", "review-number", "प्रश्न " + (index + 1) + " • " + question.subject);
+        addTextElement(head, "span", "review-status", statusText);
+        item.appendChild(head);
+
+        addTextElement(item, "h4", "review-question", question.q);
+
+        const yourAnswer = chosen === null
+          ? "कोई उत्तर नहीं चुना"
+          : String.fromCharCode(65 + chosen) + ". " + question.options[chosen];
+        addTextElement(item, "p", "answer-line your-answer", "आपका उत्तर: " + yourAnswer);
+
+        const rightAnswer = String.fromCharCode(65 + question.answer) + ". " + question.options[question.answer];
+        addTextElement(item, "p", "answer-line right-answer", "सही उत्तर: " + rightAnswer);
+
+        addTextElement(item, "p", "explanation", "व्याख्या: " + question.explanation);
+        dom.explanationsContainer.appendChild(item);
+      });
+    }
+
+    // ---------- बटनों के काम ----------
+    dom.startBtn.addEventListener("click", startTest);
+    dom.restartBtn.addEventListener("click", startTest);
+    dom.prevBtn.addEventListener("click", function () { goToQuestion(state.current - 1); });
+    dom.nextBtn.addEventListener("click", function () { goToQuestion(state.current + 1); });
+    dom.submitBtn.addEventListener("click", function () { submitTest(false); });
+  </script>
+</body>
+</html>
