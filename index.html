@@ -65,4 +65,21 @@ let lang='hi';
 function toggleLang(){lang=lang==='hi'?'en':'hi';document.documentElement.lang=lang;document.querySelectorAll('[data-hi]').forEach(el=>el.textContent=el.dataset[lang]);document.getElementById('langBtn').textContent=lang==='hi'?'English':'हिंदी';}
 function showNotice(){document.getElementById('notice').style.display='block';document.getElementById('notice').scrollIntoView({behavior:'smooth',block:'center'});}
 </script>
-</body></html>
+<script>
+window.showNotice = function() {
+  window.location.href = "ssc-cgl.html";
+};
+document.addEventListener("DOMContentLoaded", function() {
+  var cards = document.querySelectorAll(".card");
+  for (var i = 0; i < cards.length; i++) {
+    if (cards[i].innerText.indexOf("SSC CGL") !== -1) {
+      cards[i].style.cursor = "pointer";
+      cards[i].onclick = function() { window.location.href = "ssc-cgl.html"; };
+      var links = cards[i].querySelectorAll("a, button");
+      for (var j = 0; j < links.length; j++) {
+        links[j].onclick = function(e) { e.preventDefault(); window.location.href = "ssc-cgl.html"; };
+      }
+    }
+  }
+});
+</script></body></html>
