@@ -1,274 +1,110 @@
+<main>
+  <!-- Test Section -->
+  <div id="quizSection">
+    <div class="top-bar">
+      <div class="q-count" id="qCounter">प्रश्न 1 / 5</div>
+      <div class="timer" id="timerDisplay">⏱ 05:00</div>
+    </div>
 
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SSC CGL | Exam Champion India</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,"Noto Sans Devanagari",sans-serif;
- background:#f4f6fb;
- color:#172033;
-}
-header{
- background:#14213d;
- color:white;
- padding:20px;
- text-align:center;
-}
-header h1{margin:0;font-size:25px}
-header span{color:#ffae20}
-.container{
- max-width:850px;
- margin:25px auto;
- padding:15px;
-}
-.hero{
- background:linear-gradient(120deg,#14213d,#2457a5);
- color:white;
- padding:25px;
- border-radius:18px;
-}
-.hero h2{margin-top:0}
-.subjects{
- display:flex;
- gap:12px;
- flex-wrap:wrap;
- margin:20px 0;
-}
-button{
- border:0;
- border-radius:9px;
- padding:13px 18px;
- cursor:pointer;
- font-size:16px;
- font-weight:bold;
-}
-.subject-btn{
- background:white;
- color:#2457a5;
- border:1px solid #ccd5e5;
-}
-.subject-btn.active{
- background:#ffae20;
- color:#14213d;
-}
-.card{
- background:white;
- border-radius:15px;
- padding:22px;
- margin-top:18px;
- box-shadow:0 3px 15px #0000000d;
-}
-.question{
- font-size:19px;
- font-weight:bold;
- line-height:1.6;
-}
-.option{
- display:block;
- width:100%;
- text-align:left;
- background:#f2f5fb;
- color:#172033;
- margin:10px 0;
- border:1px solid #dce3ef;
-}
-.option:hover{background:#e5edff}
-.option:disabled{cursor:default;opacity:1}
-.correct{background:#d9f7e5!important;border-color:#219653}
-.wrong{background:#ffe1e1!important;border-color:#d33}
-.explanation{
- display:none;
- background:#eef5ff;
- padding:15px;
- border-radius:10px;
- margin-top:15px;
- line-height:1.6;
-}
-.controls{
- display:flex;
- justify-content:space-between;
- gap:10px;
- margin-top:20px;
-}
-.primary{background:#2457a5;color:white}
-.secondary{background:#e8edf6;color:#172033}
-footer{
- text-align:center;
- background:#14213d;
- color:white;
- padding:20px;
- margin-top:40px;
-}
-@media(max-width:600px){
- .container{padding:12px}
- .hero{padding:20px}
- .question{font-size:17px}
- header h1{font-size:21px}
-}
-</style>
-</head>
-<body>
+    <div class="card">
+      <div class="question-text" id="questionText">सवाल लोड हो रहा है...</div>
+      <div class="options" id="optionsContainer"></div>
 
-<header>
-<h1>EXAM <span>CHAMPION</span> INDIA</h1>
-<p>SSC CGL Preparation Platform</p>
-</header>
+      <div class="nav-btns">
+        <button class="action-btn" id="prevBtn" onclick="prevQuestion()">← पिछला</button>
+        <button class="action-btn" id="nextBtn" onclick="nextQuestion()">अगला →</button>
+      </div>
 
-<div class="container">
+      <button class="action-btn submit-btn" onclick="submitTest()">टेस्ट जमा करें (Submit Test)</button>
+    </div>
+  </div>
 
-<section class="hero">
-<h2>SSC CGL Question Bank</h2>
-<p>अभ्यास करें • सीखें • सफलता प्राप्त करें</p>
-<p>Practice • Learn • Succeed</p>
-</section>
+  <!-- Result Section -->
+  <div id="resultSection" class="hidden">
+    <div class="card result-box">
+      <h2>📊 आपका परिणाम (Result)</h2>
+      <div class="score-big" id="scoreDisplay">0 / 5</div>
+      <div class="stats-row">
+        <div class="stat-pill pill-green" id="correctCount">सही: 0</div>
+        <div class="stat-pill pill-red" id="wrongCount">गलत: 0</div>
+        <div class="stat-pill pill-blue" id="percentDisplay">0%</div>
+      </div>
+      <button class="action-btn" onclick="restartTest()">🔄 फिर से टेस्ट दें</button>
 
-<h2>अपना विषय चुनें | Select Subject</h2>
-
-<div class="subjects">
-<button class="subject-btn active" onclick="loadSubject('math',this)">
-Maths / गणित
-</button>
-<button class="subject-btn" onclick="loadSubject('english',this)">
-English / अंग्रेजी
-</button>
-</div>
-
-<div class="card">
-<div id="subjectTitle">SSC CGL Maths Practice</div>
-<hr>
-<p id="progress">Question 1</p>
-
-<div class="question" id="question"></div>
-
-<div id="options"></div>
-
-<div class="explanation" id="explanation"></div>
-
-<div class="controls">
-<button class="secondary" onclick="previousQuestion()">Previous</button>
-<button class="primary" onclick="nextQuestion()">Next Question</button>
-</div>
-</div>
-
-<p style="text-align:center;color:#68758a">
-ये शुरुआती Practice Questions हैं, Official PYQ नहीं।
-<br>
-These are practice questions, not official PYQs.
-</p>
-
-</div>
-
-<footer>
-EXAM CHAMPION INDIA<br>
-Your Success, Our Mission
-</footer>
+      <h3 style="margin-top:24px; text-align:left;">💡 उत्तर व्याख्या (Answer Explanation)</h3>
+      <div id="explanationsContainer"></div>
+    </div>
+  </div>
+</main>
 
 <script>
-const bank = {
-math: [
-{
-q:"25% of 240 कितना होगा? | What is 25% of 240?",
-o:["40","50","60","80"],
-a:2,
-e:"सही उत्तर: 60।<br>समाधान: 25% × 240 = 25/100 × 240 = 60।"
-},
-{
-q:"यदि किसी संख्या का 20% = 50 है, तो संख्या क्या है? | If 20% of a number is 50, find the number.",
-o:["200","250","300","400"],
-a:1,
-e:"सही उत्तर: 250।<br>समाधान: संख्या = 50 × 100 / 20 = 250।"
-}
-],
-english: [
-{
-q:"Choose the correct synonym of 'Abundant'.",
-o:["Scarce","Plentiful","Little","Empty"],
-a:1,
-e:"Correct Answer: Plentiful.<br>Explanation: Abundant means available in large quantities. Plentiful has the same meaning."
-},
-{
-q:"Choose the correct sentence.",
-o:[
-"He go to school.",
-"He going to school.",
-"He goes to school.",
-"He gone to school."
-],
-a:2,
-e:"Correct Answer: He goes to school.<br>Explanation: With he, she or it in the simple present tense, we generally add s/es to the main verb."
-}
-]
-};
+const questions = [
+  {
+    q: "यदि 12 आदमी एक काम 10 दिन में पूरा करते हैं, तो 15 आदमी उसी काम को कितने दिन में पूरा करेंगे?",
+    options: ["6 दिन", "8 दिन", "9 दिन", "12 दिन"],
+    answer: 1,
+    explanation: "12 × 10 = 15 × x ⇒ x = 120 / 15 = 8 दिन।"
+  },
+  {
+    q: "निम्नलिखित श्रृंखला को पूरा करें: 2, 6, 12, 20, 30, ?",
+    options: ["36", "40", "42", "44"],
+    answer: 2,
+    explanation: "अंतर +4, +6, +8, +10 है। अगला अंतर +12 होगा: 30 + 12 = 42।"
+  },
+  {
+    q: "भारतीय संविधान के किस अनुच्छेद को 'संविधान की आत्मा' या 'हृदय और आत्मा' कहा जाता है?",
+    options: ["अनुच्छेद 14", "अनुच्छेद 21", "अनुच्छेद 32", "अनुच्छेद 44"],
+    answer: 2,
+    explanation: "डॉ. भीमराव अंबेडकर ने अनुच्छेद 32 (संवैधानिक उपचारों का अधिकार) को संविधान की आत्मा कहा था।"
+  },
+  {
+    q: "Choose the correct synonym of the word 'DILIGENT':",
+    options: ["Lazy", "Hardworking", "Careless", "Slow"],
+    answer: 1,
+    explanation: "'Diligent' का अर्थ होता है 'मेहनती' यानी Hardworking।"
+  },
+  {
+    q: "480 का 25% और 200 का 15% का योग कितना होगा?",
+    options: ["130", "140", "150", "160"],
+    answer: 2,
+    explanation: "480 का 25% = 120; 200 का 15% = 30; कुल योग = 120 + 30 = 150।"
+  }
+];
 
-let subject="math";
-let current=0;
-let answered={};
+let currentQ = 0;
+let userAnswers = new Array(questions.length).fill(null);
+let timeLeft = 300; // 5 minutes in seconds
+let timerInterval = null;
+let testSubmitted = false;
 
-function loadSubject(name,btn){
- subject=name;
- current=0;
- answered={};
- document.querySelectorAll(".subject-btn").forEach(b=>b.classList.remove("active"));
- if(btn) btn.classList.add("active");
- document.getElementById("subjectTitle").innerText=
- name==="math"?"SSC CGL Maths / गणित":"SSC CGL English / अंग्रेजी";
- showQuestion();
-}
-
-function showQuestion(){
- const q=bank[subject][current];
- document.getElementById("progress").innerText=
- "Question "+(current+1)+" / "+bank[subject].length;
- document.getElementById("question").innerText=q.q;
- document.getElementById("options").innerHTML="";
- document.getElementById("explanation").style.display="none";
- document.getElementById("explanation").innerHTML="";
- q.o.forEach((option,i)=>{
-  let b=document.createElement("button");
-  b.className="option";
-  b.innerText=String.fromCharCode(65+i)+". "+option;
-  b.onclick=()=>checkAnswer(i);
-  document.getElementById("options").appendChild(b);
- });
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (testSubmitted) return;
+    timeLeft--;
+    let m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+    let s = String(timeLeft % 60).padStart(2, '0');
+    let display = document.getElementById('timerDisplay');
+    display.textContent = ⏱ ${m}:${s};
+    if (timeLeft <= 60) display.classList.add('warning');
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      submitTest();
+    }
+  }, 1000);
 }
 
-function checkAnswer(selected){
- const q=bank[subject][current];
- if(answered[subject+"-"+current]!==undefined)return;
- answered[subject+"-"+current]=selected;
- const buttons=document.querySelectorAll(".option");
- buttons.forEach((b,i)=>{
-  b.disabled=true;
-  if(i===q.a)b.classList.add("correct");
-  if(i===selected && selected!==q.a)b.classList.add("wrong");
- });
- const ex=document.getElementById("explanation");
- ex.style.display="block";
- ex.innerHTML="<b>"+(selected===q.a?"Correct! / सही उत्तर!":"Incorrect / गलत उत्तर")+"</b><br>"+q.e;
-}
+function showQuestion() {
+  const qObj = questions[currentQ];
+  document.getElementById('qCounter').textContent = प्रश्न ${currentQ + 1} / ${questions.length};
+  document.getElementById('questionText').textContent = ${currentQ + 1}. ${qObj.q};
 
-function nextQuestion(){
- if(current<bank[subject].length-1){
-  current++;
-  showQuestion();
- }else{
-  alert("इस विषय के सभी शुरुआती प्रश्न पूरे हुए!");
- }
-}
-
-function previousQuestion(){
- if(current>0){
-  current--;
-  showQuestion();
- }
-}
-
-showQuestion();
-</script>
-</body>
-</html>
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  qObj.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (userAnswers[currentQ] === idx ? ' selected' : '');
+    btn.textContent = ${String.fromCharCode(65 + idx)}. ${opt};
+    btn.onclick = () => selectOption(idx);
+    container.appendChild(btn);
+  });
