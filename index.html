@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Champion India | Your Success, Our Mission</title>
+<style>
+:root{--navy:#14213d;--blue:#2457c5;--gold:#fca311;--ink:#172033;--muted:#64748b;--bg:#f5f7fb;--white:#fff;--line:#e5eaf2}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:18px;position:sticky;top:0;z-index:5}
+.brand{font-weight:850;font-size:19px;letter-spacing:.2px}.brand span{color:var(--gold)}
+nav{display:flex;gap:20px;align-items:center}nav a{color:#e8eefc;text-decoration:none;font-size:14px}
+.actions{display:flex;gap:8px}.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}.btn-light{background:#fff;color:var(--navy)}.btn-gold{background:var(--gold);color:#182238}
+main{max-width:1160px;margin:auto;padding:28px 20px}.hero{background:linear-gradient(120deg,#14213d,#234b9b);color:#fff;border-radius:22px;padding:48px 42px;display:grid;grid-template-columns:1.4fr .8fr;gap:28px;align-items:center;overflow:hidden}
+.kicker{color:#ffd27a;font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:1.4px}.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.1;margin:12px 0}.hero p{color:#d9e4ff;max-width:610px;line-height:1.7}.hero-card{background:#fff;color:var(--ink);padding:22px;border-radius:16px;box-shadow:0 15px 40px #0002}.hero-card h3{margin:0 0 10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}.stat{background:#ffffff16;border:1px solid #ffffff25;border-radius:12px;padding:12px}.stat b{display:block;font-size:22px}.stat small{color:#d9e4ff}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:34px 0 16px;gap:12px}.section-head h2{margin:0;font-size:24px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 4px 14px #14213d08}.card h3{margin:8px 0}.card p{color:var(--muted);font-size:14px;line-height:1.5}.emoji{font-size:26px}.card a{color:var(--blue);font-weight:750;text-decoration:none;font-size:14px}
+.pill{display:inline-block;background:#edf3ff;color:#2457c5;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:800}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:15px}.quick .card{display:flex;justify-content:space-between;align-items:center;gap:10px}
+footer{margin-top:45px;background:var(--navy);color:#dbe5ff;padding:28px 5%;text-align:center;font-size:13px}
+#notice{display:none;margin-top:15px;padding:12px;background:#eaf2ff;color:#173d86;border-radius:10px;font-size:14px}
+@media(max-width:760px){header{flex-wrap:wrap}nav{order:3;width:100%;overflow:auto;padding:5px 0}nav a{white-space:nowrap}.hero{grid-template-columns:1fr;padding:30px 22px}.grid{grid-template-columns:1fr 1fr}.quick{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.hero{padding:25px 18px}.stat b{font-size:18px}.actions .btn{padding:9px 11px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">EXAM <span>CHAMPION</span> INDIA</div>
+  <nav><a href="#exams" data-hi="परीक्षाएँ" data-en="Exams">परीक्षाएँ</a><a href="#subjects" data-hi="विषय" data-en="Subjects">विषय</a><a href="#practice" data-hi="अभ्यास" data-en="Practice">अभ्यास</a><a href="#about" data-hi="हमारे बारे में" data-en="About">हमारे बारे में</a></nav>
+  <div class="actions"><button class="btn btn-light" onclick="toggleLang()" id="langBtn">English</button><button class="btn btn-gold" onclick="showNotice()" data-hi="शुरू करें" data-en="Get started">शुरू करें</button></div>
+</header>
+<main>
+<section class="hero">
+ <div><div class="kicker">YOUR SUCCESS, OUR MISSION</div><h1 data-hi="सरकारी परीक्षा की तैयारी, अब एक ही जगह।" data-en="Your government exam preparation, all in one place.">सरकारी परीक्षा की तैयारी, अब एक ही जगह।</h1>
+ <p data-hi="SSC, Railway, Banking और State Exams के लिए स्मार्ट अभ्यास, मॉक टेस्ट और आसान व्याख्या। अपनी तैयारी को नियमित और बेहतर बनाइए।" data-en="Smart practice, mock tests and clear explanations for SSC, Railway, Banking and State Exams. Make your preparation consistent and stronger.">SSC, Railway, Banking और State Exams के लिए स्मार्ट अभ्यास, मॉक टेस्ट और आसान व्याख्या। अपनी तैयारी को नियमित और बेहतर बनाइए।</p>
+ <button class="btn btn-gold" onclick="showNotice()" data-hi="मुफ्त अभ्यास शुरू करें →" data-en="Start free practice →">मुफ्त अभ्यास शुरू करें →</button>
+ <div class="stats"><div class="stat"><b>4+</b><small data-hi="परीक्षा श्रेणियाँ" data-en="Exam categories">परीक्षा श्रेणियाँ</small></div><div class="stat"><b>2</b><small data-hi="भाषाएँ" data-en="Languages">भाषाएँ</small></div><div class="stat"><b>24×7</b><small data-hi="सीखने की सुविधा" data-en="Learn anytime">सीखने की सुविधा</small></div></div></div>
+ <div class="hero-card"><span class="pill">DAILY PRACTICE</span><h3 data-hi="आज का लक्ष्य" data-en="Today's goal">आज का लक्ष्य</h3><p data-hi="हर दिन 20 प्रश्न हल करें और अपनी प्रगति पर नज़र रखें।" data-en="Solve 20 questions every day and track your progress.">हर दिन 20 प्रश्न हल करें और अपनी प्रगति पर नज़र रखें।</p><div style="background:#edf1f8;border-radius:20px;height:9px;overflow:hidden"><div style="width:65%;height:100%;background:#2457c5;border-radius:20px"></div></div><p style="font-size:12px;margin-bottom:0">Demo preview · 13/20 questions</p></div>
+</section>
+<div id="notice">यह वेबसाइट का Phase 1 डिजाइन प्रोटोटाइप है। Login, database, real tests और Telegram integration अगले चरणों में जोड़े जाएँगे।</div>
+<section id="exams"><div class="section-head"><div><h2 data-hi="अपनी परीक्षा चुनें" data-en="Choose your exam">अपनी परीक्षा चुनें</h2><p data-hi="अपने लक्ष्य के अनुसार तैयारी शुरू करें।" data-en="Start preparing for your target exam.">अपने लक्ष्य के अनुसार तैयारी शुरू करें।</p></div></div>
+<div class="grid">
+ <article class="card"><div class="emoji">📘</div><span class="pill">SSC</span><h3>SSC CGL</h3><p data-hi="Tier 1 और Tier 2 के लिए विषयवार अभ्यास।" data-en="Topic-wise practice for Tier 1 and Tier 2.">Tier 1 और Tier 2 के लिए विषयवार अभ्यास।</p><a href="#practice">Explore →</a></article>
+ <article class="card"><div class="emoji">📝</div><span class="pill">SSC</span><h3>SSC CHSL</h3><p data-hi="Quant, English, Reasoning और General Awareness।" data-en="Quant, English, Reasoning and General Awareness.">Quant, English, Reasoning और General Awareness।</p><a href="#practice">Explore →</a></article>
+ <article class="card"><div class="emoji">🚆</div><span class="pill">RAILWAY</span><h3>RRB NTPC</h3><p data-hi="CBT अभ्यास और सामान्य जागरूकता।" data-en="CBT practice and general awareness.">CBT अभ्यास और सामान्य जागरूकता।</p><a href="#practice">Explore →</a></article>
+ <article class="card"><div class="emoji">🏦</div><span class="pill">BANKING</span><h3>Banking Exams</h3><p data-hi="IBPS और SBI परीक्षाओं के लिए अभ्यास।" data-en="Practice for IBPS and SBI examinations.">IBPS और SBI परीक्षाओं के लिए अभ्यास।</p><a href="#practice">Explore →</a></article>
+ <article class="card"><div class="emoji">🏛️</div><span class="pill">STATE</span><h3>Rajasthan CET</h3><p data-hi="राजस्थान-विशेष GK और अन्य विषय।" data-en="Rajasthan-specific GK and other subjects.">राजस्थान-विशेष GK और अन्य विषय।</p><a href="#practice">Explore →</a></article>
+ <article class="card"><div class="emoji">➕</div><span class="pill">MORE</span><h3 data-hi="अन्य परीक्षाएँ" data-en="More exams">अन्य परीक्षाएँ</h3><p data-hi="भविष्य में और परीक्षाएँ जोड़ी जा सकेंगी।" data-en="More exams can be added in the future.">भविष्य में और परीक्षाएँ जोड़ी जा सकेंगी।</p><a href="#about">Learn more →</a></article>
+</div></section>
+<section id="subjects"><div class="section-head"><div><h2 data-hi="विषयवार तैयारी" data-en="Prepare by subject">विषयवार तैयारी</h2><p data-hi="कमज़ोर टॉपिक पर फोकस करें।" data-en="Focus on topics that need improvement.">कमज़ोर टॉपिक पर फोकस करें।</p></div></div>
+<div class="grid">
+ <article class="card"><div class="emoji">🔢</div><h3 data-hi="गणित" data-en="Mathematics">गणित</h3><p>Number System · Arithmetic · Algebra · Geometry</p></article>
+ <article class="card"><div class="emoji">🔤</div><h3>English</h3><p>Grammar · Vocabulary · Comprehension · Practice</p></article>
+ <article class="card"><div class="emoji">🧩</div><h3 data-hi="रीजनिंग" data-en="Reasoning">रीजनिंग</h3><p>Analogy · Series · Coding-Decoding · Puzzles</p></article>
+ <article class="card"><div class="emoji">🌍</div><h3>GK / GS</h3><p>History · Geography · Polity · Science · Economy</p></article>
+ <article class="card"><div class="emoji">🗞️</div><h3 data-hi="करेंट अफेयर्स" data-en="Current Affairs">करेंट अफेयर्स</h3><p>Daily · Monthly · National · International</p></article>
+ <article class="card"><div class="emoji">📊</div><h3 data-hi="मॉक टेस्ट" data-en="Mock Tests">मॉक टेस्ट</h3><p data-hi="समयबद्ध टेस्ट और प्रदर्शन विश्लेषण।" data-en="Timed tests and performance analysis.">समयबद्ध टेस्ट और प्रदर्शन विश्लेषण।</p></article>
+</div></section>
+<section id="practice"><div class="section-head"><div><h2 data-hi="अभ्यास के तरीके" data-en="Practice modes">अभ्यास के तरीके</h2><p data-hi="अगले चरणों में ये सुविधाएँ काम करने लगेंगी।" data-en="These features will become functional in upcoming phases.">अगले चरणों में ये सुविधाएँ काम करने लगेंगी।</p></div></div>
+<div class="quick"><div class="card"><div><span class="pill">DAILY</span><h3 data-hi="डेली क्विज़" data-en="Daily Quiz">डेली क्विज़</h3><p data-hi="रोज़ाना छोटे अभ्यास सेट।" data-en="Short daily practice sets.">रोज़ाना छोटे अभ्यास सेट।</p></div><div class="emoji">⚡</div></div><div class="card"><div><span class="pill">FULL TEST</span><h3 data-hi="फुल मॉक टेस्ट" data-en="Full Mock Test">फुल मॉक टेस्ट</h3><p data-hi="परीक्षा जैसे माहौल में टेस्ट।" data-en="Test in an exam-like environment.">परीक्षा जैसे माहौल में टेस्ट।</p></div><div class="emoji">⏱️</div></div></div></section>
+<section id="about"><div class="section-head"><div><h2 data-hi="EXAM CHAMPION INDIA के बारे में" data-en="About Exam Champion India">EXAM CHAMPION INDIA के बारे में</h2><p data-hi="एक सरल, भरोसेमंद और विद्यार्थी-केंद्रित तैयारी प्लेटफॉर्म बनाने की शुरुआत।" data-en="Building a simple, reliable and student-focused preparation platform.">एक सरल, भरोसेमंद और विद्यार्थी-केंद्रित तैयारी प्लेटफॉर्म बनाने की शुरुआत।</p></div></div></section>
+</main>
+<footer>© 2026 EXAM CHAMPION INDIA · Your Success, Our Mission<br><span data-hi="सीखें · अभ्यास करें · आगे बढ़ें" data-en="Learn · Practice · Progress">सीखें · अभ्यास करें · आगे बढ़ें</span></footer>
+<script>
+let lang='hi';
+function toggleLang(){lang=lang==='hi'?'en':'hi';document.documentElement.lang=lang;document.querySelectorAll('[data-hi]').forEach(el=>el.textContent=el.dataset[lang]);document.getElementById('langBtn').textContent=lang==='hi'?'English':'हिंदी';}
+function showNotice(){document.getElementById('notice').style.display='block';document.getElementById('notice').scrollIntoView({behavior:'smooth',block:'center'});}
+</script>
+</body></html>
